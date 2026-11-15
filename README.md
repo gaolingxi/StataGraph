@@ -89,16 +89,16 @@ The generated `.statagraph/database_index.json` is a local cache under the contr
 
 ## Survey construct audit — V0.2.3
 
-New read-only \`audit-concept\` triages a microdata concept against central field metadata, Stata \`.do\` variable lineage and optional source-traceable questionnaire items.
+New read-only `audit-concept` triages a microdata concept against central field metadata, Stata `.do` variable lineage and optional source-traceable questionnaire items.
 
-\`\`\`bash
+```bash
 statagraph audit-concept path/to/project "家庭消费" --dataset-id chfs \
   --control-root "C:/Users/admin/Documents/data-control" \
   --target total_consump --term 消费 --term 医疗 \
   --output research_logs/measurement_audits/consumption.json
-\`\`\`
+```
 
-It reports *candidate fields and warnings*, not a verified questionnaire definition. When official item-level evidence or skip logic is missing, it explicitly returns \`REVIEW_REQUIRED\`; it never silently converts a skip to zero. To link a questionnaire/codebook, supply a project-local \`research_graph/questionnaire_items.csv\`. See [concept audit documentation](docs/concept-audit.md). The command does not inspect respondent records or run regressions.
+It reports *candidate fields and warnings*, not a verified questionnaire definition. When official item-level evidence or skip logic is missing, it explicitly returns `REVIEW_REQUIRED`; it never silently converts a skip to zero. To link a questionnaire/codebook, supply a project-local `research_graph/questionnaire_items.csv`. See [concept audit documentation](docs/concept-audit.md). The command does not inspect respondent records or run regressions.
 
 ## Stata log queries
 

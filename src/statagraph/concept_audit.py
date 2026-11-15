@@ -168,7 +168,7 @@ def audit_concept(
                 raw = str(location.get("raw") or "").lower()
                 if "rowtotal(" in raw or "rowmean(" in raw:
                     flag("ROW_AGGREGATION_REVIEW", f"{location.get('file')}:{location.get('line')} uses rowtotal/rowmean; verify missing and zero handling")
-                if "\`" in raw or "$" in raw:
+                if "`" in raw or "$" in raw:
                     flag("MACRO_EXPANSION_REVIEW", f"{location.get('file')}:{location.get('line')} contains a macro; static dependencies may be incomplete")
     return {
         "concept": concept, "dataset_id": dataset_id, "target": target,
