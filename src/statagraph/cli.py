@@ -14,6 +14,7 @@ from .database_indexer import (
     search_database_variables,
     search_databases,
 )
+from .concept_audit import audit_concept, load_questionnaire_rows, note_hits
 from .indexer import (
     build_index,
     dataset_lineage,
@@ -176,6 +177,35 @@ def cmd_database_profile(args: argparse.Namespace) -> int:
     _print_json(result)
     return 0 if result.get("found") else 1
 
+
+def cmd_audit_concept(args: argparse.Namespace) -> int:
+    """Read-only construct evidence triage; does not approve variable definitions."""
+    project = Path(args.project).resolve()
+    mapping = (project / (args.questionnaire_map or "research_graph/questionnaire_items.csv")).resolve()
+    if not mapping.is_relative_to(project):
+        raise ValueError("questionnaire map must be inside project")
+    if args.questionnaire_map and not mapping.is_file():
+        raise FileNotFoundError(mapping)
+    rows = load_questionnaire_rows(mapping, args.concept, args.dataset_id) if mapping.is_file() else []
+    notes = note_hits(project, args.notes, [args.concept, *args.term, args.target or ""])
+    project_index = load_or_build(project, rebuild=args.rebuild)
+    database_index = load_database_index(args.control_root, rebuild=args.rebuild) if args.control_root else None
+    report = audit_concept(
+        project_index, database_index, args.concept, args.dataset_id,
+        target=args.target, terms=args.term, questionnaire_rows=rows,
+        notes=notes, candidate_limit=args.limit,
+    )
+    report["questionnaire_map"] = mapping.relative_to(project).as_posix() if mapping.is_file() else None
+    if args.output:
+        output = (project / args.output).resolve()
+        if not output.is_relative_to(project):
+            raise ValueError("output must be inside project")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _print_json(report)
+    return 0
+
+
 def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("project", help="Path to the Stata project")
     parser.add_argument("--rebuild", action="store_true", help="Rebuild the index before querying")
@@ -283,6 +313,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("dataset_id", help="Stable dataset ID, e.g. cfps, chfs, csmar")
     p.add_argument("--rebuild", action="store_true")
     p.set_defaults(func=cmd_database_profile)
+
+
+    p = sub.add_parser("audit-concept", help="Cross-check survey concept, metadata, Stata lineage, and optional questionnaire evidence")
+    p.add_argument("project", help="Path to the research project")
+    p.add_argument("concept", help="Economic concept, e.g. 家庭消费")
+    p.add_argument("--dataset-id", required=True, help="Central registered dataset ID, e.g. chfs")
+    p.add_argument("--control-root", help="Central gaolingxi/data control clone (metadata only)")
+    p.add_argument("--target", help="Constructed Stata variable to trace")
+    p.add_argument("--term", action="append", default=[], help="Additional raw-field/label search term (repeatable)")
+    p.add_argument("--questionnaire-map", help="Project-local question evidence CSV; defaults to research_graph/questionnaire_items.csv if it exists")
+    p.add_argument("--notes", action="append", default=[], help="Explicit project-local Markdown/text source to search (repeatable)")
+    p.add_argument("--output", help="Optional project-local JSON report path")
+    p.add_argument("--limit", type=int, default=60, help="Maximum metadata candidates to show")
+    p.add_argument("--rebuild", action="store_true", help="Rebuild both indexes")
+    p.set_defaults(func=cmd_audit_concept)
 
     return parser
 
