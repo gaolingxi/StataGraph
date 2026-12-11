@@ -89,6 +89,8 @@ The generated `.statagraph/database_index.json` is a local cache under the contr
 
 ## Survey construct audit — V0.2.3
 
+For an agent answering how to construct an indicator, load [the StataGraph skill](SKILL.md). It links project context, questionnaire routing, missing-value decisions and an [audited CHFS deposits example](references/chfs-deposits.md). The CLI below remains an evidence finder, not a questionnaire interpreter.
+
 New read-only `audit-concept` triages a microdata concept against central field metadata, Stata `.do` variable lineage and optional source-traceable questionnaire items.
 
 ```bash
