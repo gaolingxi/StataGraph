@@ -15,6 +15,7 @@ from .database_indexer import (
     search_databases,
 )
 from .concept_audit import audit_concept, load_questionnaire_rows, note_hits
+from .survey_rules import add_survey_rules_parser
 from .indexer import (
     build_index,
     dataset_lineage,
@@ -214,6 +215,7 @@ def _add_common(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="statagraph", description="Research-aware lineage for Stata projects")
     sub = parser.add_subparsers(dest="command", required=True)
+    add_survey_rules_parser(sub)
 
     p = sub.add_parser("index", help="Build .statagraph/index.json")
     p.add_argument("project")

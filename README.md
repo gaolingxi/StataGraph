@@ -87,6 +87,10 @@ Variable results retain the source metadata file and row, variable name, label, 
 
 The generated `.statagraph/database_index.json` is a local cache under the control clone and is excluded from Git. The central registry remains the sole authority for current local paths.
 
+## Reviewed questionnaire rules
+
+`statagraph survey-rules` traces a reviewed indicator to its question IDs, routing, meaning of skipped branches, and source pages. The initial rule set covers CHFS 2017 term-deposit balance; see [commands and scope](docs/survey-rules.md).
+
 ## Survey construct audit — V0.2.3
 
 For an agent answering how to construct an indicator, load [the StataGraph skill](SKILL.md). It links project context, questionnaire routing, missing-value decisions and an [audited CHFS deposits example](references/chfs-deposits.md). The CLI below remains an evidence finder, not a questionnaire interpreter.

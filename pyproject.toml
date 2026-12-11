@@ -17,5 +17,8 @@ statagraph = "statagraph.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+statagraph = ["survey_rule_data/*.json"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "dataset": "chfs",
+  "wave": 2017,
+  "version": "official-archive-2020",
+  "source": {
+    "title": "中国家庭金融调查问卷（2011–2017）.zip 内的 2017 年问卷",
+    "edition": "CHFS 中心 2020-12-16 公告所附归档；page 为印刷页",
+    "url": "https://chfs.swufe.edu.cn/info/1041/2241.htm"
+  },
+  "questions": {
+    "D2101": {
+      "label": "是否有未到期的人民币定期存款（含定期存单）",
+      "page": 92
+    },
+    "D2104": {
+      "label": "所有定期存款的余额（元）",
+      "page": 92
+    },
+    "D2104it": {
+      "label": "所有定期存款余额区间",
+      "page": 92
+    },
+    "D2109": {
+      "label": "后续网点题，仅询问农村受访户",
+      "page": 92
+    }
+  },
+  "indicators": [
+    {
+      "name": "家庭人民币未到期定期存款余额",
+      "aliases": [
+        "定期存款",
+        "定期存款余额",
+        "term_deposit_balance"
+      ],
+      "start": [
+        "D2101"
+      ],
+      "unit": "元",
+      "level": "家庭",
+      "formula": "明确没有则为 0；有则使用核实的 D2104 元金额；仅区间或未知时点值缺失，除非另有同版可核实插补。"
+    }
+  ],
+  "routes": [
+    {
+      "from": "D2101",
+      "condition": "没有",
+      "to": "D2109",
+      "state": "structural_zero",
+      "rule": "明确未持有，定期余额为 0；不改动其他存款分项。"
+    },
+    {
+      "from": "D2101",
+      "condition": "拒答",
+      "to": "D2109",
+      "state": "missing",
+      "rule": "同样跳过金额题，但持有状态未知，不填零。"
+    },
+    {
+      "from": "D2101",
+      "condition": "不知道",
+      "to": "D2109",
+      "state": "missing",
+      "rule": "同样跳过金额题，但持有状态未知，不填零。"
+    },
+    {
+      "from": "D2101",
+      "condition": "有",
+      "to": "D2104",
+      "state": "read_amount",
+      "rule": "进入金额题，尚未取得点值。"
+    },
+    {
+      "from": "D2104",
+      "condition": "有效金额",
+      "to": null,
+      "state": "exact_amount",
+      "rule": "按问卷有效范围与同版发布说明核对后使用报告金额。"
+    },
+    {
+      "from": "D2104",
+      "condition": "不知道或拒答金额",
+      "to": "D2104it",
+      "state": "read_interval",
+      "rule": "追问区间，区间选项号不是元金额。"
+    },
+    {
+      "from": "D2104it",
+      "condition": "仅区间",
+      "to": null,
+      "state": "missing",
+      "rule": "保留区间；该问卷规则不生成点估计。"
+    }
+  ]
+}
