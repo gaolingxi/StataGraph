@@ -11,6 +11,10 @@
 
 本节优先于下文及关联交接文档中冲突的角色分工、OpenCode 代写/修复、Orca 必经或手动催办规定。原有研究口径、数据与隐私门禁、暂停状态、发布审批、Gemini 讨论及产物格式继续有效；本节不自动开启新 Runner 或改变触发权限。
 
+### 科研数据处理默认用 Stata（2026-12-14）
+
+科研数据的清洗、整理、合并、指标构造、描述统计和回归默认用 Stata（可复现 .do）。除非用户明确指定其他语言，不用 Python/R 等替代；Stata 无法完成时先说明具体阻碍，由用户决定，不能因本地 Runner 便利擅自改语言。本规则不限制 Runner、回执、下载、文件搬运等基础设施，也不改变教学语言或软件项目自身语言；已验收结果不自动重跑。科研数据处理语言与旧约定冲突时，以本节为准。
+
 
 StataGraph is a research-aware code/data/log/experiment-history tool with a metadata-only database graph for Stata projects.
 
